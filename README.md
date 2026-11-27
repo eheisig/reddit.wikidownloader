@@ -3,7 +3,7 @@
 A **P**ython **R**eddit **A**PI **W**rapper (PRAW) script to download all of the accessible wiki pages of multiple Reddit subreddits.
 
 1. Authentication credentials are not hardcoded in the script. Reddit site auth is done in a standard '[praw.ini](https://praw.readthedocs.io/en/stable/getting_started/configuration/prawini.html)' file. You will need to create and use this. Everything else is provided via command line parameters.
-1. This will dump all accessible wiki pages into corresponding markdown language files. It will keep the hierarchy of nested document names.
+1. This will dump all accessible wiki pages as their original Reddit markdown source. It will keep the hierarchy of nested document names.
 1. Special files can be designated to preserve original formatting. There are (6) that are preserved by default:
 
     1. `automoderator-schedule` (yaml: automoderator schedule)
@@ -17,7 +17,6 @@ A **P**ython **R**eddit **A**PI **W**rapper (PRAW) script to download all of the
 
 ### Required Modules (that are likely not a part of your default python install)
 
-* `html2text`
 * `praw`
 
 #### Other Modules Used (that should be installed by default or with the above Required Prerequisites)
@@ -32,19 +31,12 @@ A **P**ython **R**eddit **A**PI **W**rapper (PRAW) script to download all of the
 
 1. [Make sure `pip` is installed](https://pip.pypa.io/en/stable/installation/)
 1. [Install `praw`](https://pypi.org/project/praw/)
-1. [Install `html2txt`](https://pypi.org/project/html2text/)
 
 #### Commands To Do It All For You
 
     curl -sSL https://bootstrap.pypa.io/get-pip.py -o get-pip.py
     python3 get-pip.py
-    pip install argparse
-    pip install configparser
-    pip install html2text
-    pip install os
-    pip install praw
-    pip install prawcore
-    pip install time
+    pip install -r requirements.txt
 
 ## Example Command Syntax
 

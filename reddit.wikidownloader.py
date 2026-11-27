@@ -7,7 +7,6 @@
 
 import argparse
 import configparser
-import html2text
 import os
 import praw
 import prawcore
@@ -134,43 +133,29 @@ def save_wiki_pages(sorted_subreddit_names, reddit):
                     requests_in_current_minute = 0
                     print("\r\033[K", end="", flush=True)
 
-                # Check if the page is excluded from conversion
-                if page.name in excluded_wiki_pages:
-                    # Save the wiki page without conversion
-                    output_path = os.path.join(output_directory, page.name + '.' + excluded_wiki_pages[page.name])
+                # Save the original markdown source; config pages keep their native extension
+                output_path = os.path.join(output_directory, page.name + '.' + excluded_wiki_pages.get(page.name, 'md'))
+                # Page names come from the API: refuse anything that would escape the subreddit folder
+                if not os.path.realpath(output_path).startswith(os.path.realpath(output_directory) + os.sep):
+                    print(f"Error: /r/{subreddit_name}/wiki/{page.name} (unsafe page name, skipped)")
+                    continue
 
-                    # Create the full directory path if it doesn't exist
+                try:
+                    content_md = page.content_md
+                except prawcore.exceptions.TooManyRequests:
+                    raise
+                except Exception as error:
+                    print(f"Error: /r/{subreddit_name}/wiki/{page.name} ({error})")
+                    requests_in_current_minute += 1
+                    continue
+
+                if content_md:
                     os.makedirs(os.path.dirname(output_path), exist_ok=True)
-
-                    with open(output_path, 'w', encoding='utf-8') as f:
-                        f.write(page.content_md)
-
-                    print(f'Saved: {output_path}')
-                else:
-                    # Check if the page has HTML content
-                    if page.content_html:
-                        # Convert content to markdown format using html2text
-                        content_md = html2text.html2text(page.content_html)
-                    else:
-                        # Skip conversion if the page has no HTML content
-                        continue
-
-                    # Check if the page is a nested page
-                    if '/' in page.name:
-                        # Create subfolders if needed
-                        subfolder = os.path.join(output_directory, os.path.dirname(page.name))
-                        os.makedirs(subfolder, exist_ok=True)
-                        output_path = os.path.join(subfolder, os.path.basename(page.name) + '.md')
-                    else:
-                        output_path = os.path.join(output_directory, page.name + '.md')
-
-                    # Create the full directory path if it doesn't exist
-                    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-
-                    # Save the wiki page as a markdown document
                     with open(output_path, 'w', encoding='utf-8') as f:
                         f.write(content_md)
                     print(f'Saved: {output_path}')
+                else:
+                    print(f"Empty: /r/{subreddit_name}/wiki/{page.name} (no content, skipped)")
 
                 # Increment the counter for requests in the current minute
                 requests_in_current_minute += 1
@@ -210,6 +195,10 @@ if os.path.exists(wikis_directory):
             if dir_path.startswith(wikis_directory):
                 if not os.listdir(dir_path):
                     os.rmdir(dir_path)
+
+# Defaults so the summary still prints when nothing was downloaded
+directory_count = md_file_count = other_file_count = total_file_count = 0
+total_size_readable = "0.00 B"
 
 # Count directories and .md files in the 'wikis' directory
 if os.path.exists('wikis'):
