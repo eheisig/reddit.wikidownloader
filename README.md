@@ -38,6 +38,8 @@ A **P**ython **R**eddit **A**PI **W**rapper (PRAW) script to download all of the
     python3 get-pip.py
     pip install -r requirements.txt
 
+Keep `praw.ini` private: it holds your password in plain text. Run `chmod 600 praw.ini`. `check_for_updates=False` stops PRAW from contacting PyPI on every run.
+
 ## Example Command Syntax
 
 ### Example #1 (manually specify subreddits)
