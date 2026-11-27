@@ -54,6 +54,14 @@ def login():
             password=modified_password,
             user_agent=reddit.config.user_agent
         )
+    # Authenticate now so bad credentials exit non-zero instead of a 401 per subreddit
+    try:
+        reddit.user.me()
+    except (prawcore.exceptions.OAuthException, prawcore.exceptions.ResponseException) as error:
+        print("\r\033[K", end="", flush=True)
+        print(f"Error: PRAW ({error})")
+        print(f"OAUTH: Authorization failed, exiting...\n")
+        exit(1)
     return reddit
 
 def get_subreddits(reddit):
