@@ -13,6 +13,14 @@ A **P**ython **R**eddit **A**PI **W**rapper (PRAW) script to download all of the
     1. `toolbox` (json: Reddit Toolbox settings)
     1. `usernotes` (json: Reddit Toolbox usernotes)
 
+## No API app? Use the userscript
+
+Reddit no longer lets most accounts create API apps, and it blocks logged-out JSON requests. `reddit-wikidownloader.user.js` runs in your own logged-in browser instead:
+
+1. Install a userscript manager, such as [Userscripts](https://github.com/quoid/userscripts) for Safari (open source) or Violentmonkey for other browsers. Then add the script.
+1. While logged in, open `https://old.reddit.com/r/<subreddit>/wiki/pages`.
+1. Click **Download r/&lt;subreddit&gt; wiki** in the bottom-right corner. It fetches one page per second and saves `wikis_<subreddit>_<timestamp>.zip` with the same layout and file extensions as the Python script. Skipped pages are listed in the browser console.
+
 ## Prerequisites
 
 ### Required Modules (that are likely not a part of your default python install)
