@@ -47,13 +47,8 @@ def login():
     # Modify the password if the twoFA is provided
     if args.twoFA:
         modified_password = "{}:{}{}".format(reddit.config.password, args.twoFA, '')
-        reddit = praw.Reddit(
-            client_id=reddit.config.client_id,
-            client_secret=reddit.config.client_secret,
-            username=reddit.config.username,
-            password=modified_password,
-            user_agent=reddit.config.user_agent
-        )
+        # Keep the site section so its other settings (e.g. check_for_updates) still apply
+        reddit = praw.Reddit(praw_site_name, password=modified_password)
     # Authenticate now so bad credentials exit non-zero instead of a 401 per subreddit
     try:
         reddit.user.me()
